@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0D0D0E;
+  --color-obsidian-foreground: #F9FAFB;
+  
+  --color-industrial-orange: #F45D22;
+  --color-industrial-orange-foreground: #FFFFFF;
+
+  --color-surface: #1A1A1C;
+  --color-surface-foreground: #E5E7EB;
+
+  --color-ice: #F9FAFB;
+  --color-ice-muted: #9CA3AF;
+  
+  --font-sans: var(--font-inter);
+}
+
+@layer base {
+  body {
+    @apply bg-obsidian text-obsidian-foreground font-sans antialiased;
+  }
+}

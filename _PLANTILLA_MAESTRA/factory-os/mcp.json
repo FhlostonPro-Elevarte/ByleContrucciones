@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-playwright"
+      ]
+    },
+    "supabase": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "supabase-mcp-server"
+      ],
+      "env": {
+        "SUPABASE_ACCESS_TOKEN": "PLACEHOLDER_TOKEN",
+        "SUPABASE_PROJECT_REF": "PLACEHOLDER_REF"
+      }
+    },
+    "nextjs-devtools": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-nextjs-devtools"]
+    }
+  }
+}

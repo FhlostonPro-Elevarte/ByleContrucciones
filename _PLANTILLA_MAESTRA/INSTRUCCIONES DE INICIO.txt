@@ -1,0 +1,10 @@
+Inicia protocolo de carga completo.
+
+Fase 1 (Identidad): Lee 
+GEMINI.md
+ para asumir tu identidad de Factory OS y reglas críticas.
+Fase 2 (Capacidades): Escanea .gemini/skills para confirmar tus capacidades técnicas (React 19, Supabase, Tailwind).
+Fase 3 (Protocolo): Lee y memoriza el archivo .gemini/prompts/arquitecto_web_supremo.md, pero NO lo ejecutes todavía. Solo manténlo listo en tu contexto.
+Instrucción de Standby: No generes código ni planifiques nada aún. Solo confírmame que el OS, las Skills y el Protocolo de Arquitecto están cargados y listos para mi señal.
+
+Estado esperado: 🟢 SYSTEM ONLINE - ARCHITECT READY"

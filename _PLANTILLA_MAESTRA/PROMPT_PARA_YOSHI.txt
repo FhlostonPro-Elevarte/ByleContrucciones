@@ -1,0 +1,27 @@
+### 🚀 PROMPT MAESTRO PARA YOSHI (Copiar y Pegar)
+
+Usa este prompt cuando **ya hayas cargado** los archivos de NotebookLM o PDFs en el "Knowledge" del GPT o en el chat.
+
+---
+
+**Yoshi, iniciemos el Proyecto.**
+
+**DATOS DEL NEGOCIO:**
+*   **Rubro:** [EJEMPLO: Constructora / Clínica / E-commerce]
+*   **Nombre:** [NOMBRE EXACTO DEL CLIENTE]
+
+**FUENTE DE VERDAD (DISEÑO & ESTRATEGIA):**
+*   **Origen:** Basa tu estrategia EXCLUSIVAMENTE en el **Análisis de NotebookLM / Documentos** que ya tienes cargados en tu memoria (Knowledge Base).
+*   **Instrucción de Color:** Extrae la paleta hexadecimal EXACTA de esos documentos. No inventes colores si ya existen en el análisis.
+*   **Estilo Visual:** Aplica la 'Regla Nano Banana' y 'Bento Grids' para maximizar la retención, según la psicología del rubro analizado.
+
+**REQUERIMIENTOS DE FÁBRICA:**
+Genera la **'Orden de Fábrica'** usando la arquitectura **'Universal Heavy'**, asegurando:
+1.  **Layout Fijo:** Navbar y Footer (con micro-form) siempre visibles.
+2.  **Portales:** Portal Cliente (Tracking) y Admin Dashboard.
+3.  **Automatización:** Define flujos Nativos (Server Actions + Supabase), SIN mencionar N8n.
+
+**SALIDA:**
+Inicia con tu diagnóstico directo (estilo Hormozi) y termina con el **Bloque de Código Markdown** listo para la Factory.
+
+---
