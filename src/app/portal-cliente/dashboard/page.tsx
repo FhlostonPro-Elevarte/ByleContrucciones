@@ -138,8 +138,50 @@ export default function ClientDashboardPage() {
         verifyUser();
     }, []);
 
+    // --- LOGOUT LOGIC --- 
+    const handleLogout = async () => {
+        await supabase.auth.signOut();
+        window.location.href = "/portal-cliente";
+    };
+
     if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-white"><Loader2 className="animate-spin" /></div>;
-    if (!project) return <div className="min-h-screen bg-[#0a0a0a] text-white p-10 text-center">Sin proyecto asignado.</div>;
+
+    // --- DEMO / UNASSIGNED MODE ---
+    // If no project is found, we use this "Demo Project" to render the UI
+    const EffectiveProject = project || {
+        name: "Proyecto Pendiente de Asignación",
+        client_email: "nuevo_usuario",
+        status: "pending_assignment",
+        deadline: new Date(new Date().setDate(new Date().getDate() + 30)).toISOString(), // Mock 30 days
+        budget_total: 0,
+        budget_executed: 0,
+        progress: 0,
+        manager_name: "Por Asignar",
+        manager_photo_url: null
+    };
+
+    const isDemo = !project;
+
+    // Use Demo Tasks/Assets if demo
+    const displayTasks = isDemo ? [
+        { id: 'd1', name: "Asignación de Obra", status: 'in_progress', description: "Esperando asignación por parte de administración.", start_date: new Date().toISOString() },
+        { id: 'd2', name: "Inicio de Faena", status: 'pending', description: "Programado una vez se confirme el proyecto." }
+    ] : tasks;
+
+    const displayAssets = isDemo ? [] : assets;
+    const displayUpdates = isDemo ? [{ id: 'u1', title: 'Cuenta Creada', description: 'Bienvenido a ByL. Tu panel se activará pronto.', created_at: new Date().toISOString(), update_type: 'milestone' }] : updates;
+
+    // Helper to switch context variables
+    const currentProject = EffectiveProject;
+    const currentTasks = displayTasks;
+    const currentAssets = displayAssets;
+    const currentUpdates = displayUpdates;
+
+
+    // Re-map internal logic to use 'currentProject' instead of 'project'
+    const nextMilestone = currentTasks.find((t: any) => t.status === 'pending') || { name: "Finalizado", start_date: null };
+    const daysToDeadline = currentProject.deadline ? Math.ceil((new Date(currentProject.deadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) : 0;
+    const projectPhotos = currentAssets.filter((a: any) => a.asset_type === 'photo');
 
     const navItems = [
         { id: 'resumen', label: 'Resumen', icon: LayoutDashboard },
@@ -148,9 +190,7 @@ export default function ClientDashboardPage() {
         { id: 'documentos', label: 'Documentos', icon: FileText },
     ];
 
-    const nextMilestone = tasks.find(t => t.status === 'pending') || { name: "Finalizado", start_date: null };
-    const daysToDeadline = project.deadline ? Math.ceil((new Date(project.deadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) : 0;
-    const projectPhotos = assets.filter(a => a.asset_type === 'photo');
+
 
     return (
         <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-industrial-orange/30 flex flex-col">
@@ -177,7 +217,7 @@ export default function ClientDashboardPage() {
                                     <span className="font-bold text-black text-lg">P</span>
                                 </div>
                                 <div>
-                                    <h2 className="text-white font-bold leading-none text-sm">{project.name.split(' ').slice(0, 2).join(' ')}</h2>
+                                    <h2 className="text-white font-bold leading-none text-sm">{currentProject.name.split(' ').slice(0, 2).join(' ')}</h2>
                                     <p className="text-[9px] text-gray-500 mt-1 uppercase tracking-wider">Portal Cliente</p>
                                 </div>
                             </div>
@@ -200,14 +240,21 @@ export default function ClientDashboardPage() {
                             ))}
                         </nav>
 
+                        {/* User Profile & Logout */}
                         <div className="p-6 border-t border-white/5">
-                            <div className="flex items-center gap-3 bg-black/20 p-3 rounded-xl border border-white/5 backdrop-blur-sm">
-                                <img src={`https://ui-avatars.com/api/?name=${project.client_email}&background=random`} alt="User" className="w-8 h-8 rounded-full ring-2 ring-black" />
+                            <div className="flex items-center gap-3 bg-black/20 p-3 rounded-xl border border-white/5 backdrop-blur-sm mb-3">
+                                <img src={`https://ui-avatars.com/api/?name=${currentProject.client_email}&background=random`} alt="User" className="w-8 h-8 rounded-full ring-2 ring-black" />
                                 <div className="overflow-hidden">
-                                    <p className="text-xs font-bold text-white truncate">{project.client_email.split('@')[0]}</p>
-                                    <p className="text-[9px] text-gray-500 truncate">Sesión Activa</p>
+                                    <p className="text-xs font-bold text-white truncate">{currentProject.client_email.split('@')[0]}</p>
+                                    <p className="text-[9px] text-gray-500 truncate">{isDemo ? 'Pendiente' : 'Sesión Activa'}</p>
                                 </div>
                             </div>
+                            <button
+                                onClick={handleLogout}
+                                className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors"
+                            >
+                                <LogOut className="w-4 h-4" /> Cerrar Sesión
+                            </button>
                         </div>
                     </aside>
 
@@ -218,11 +265,11 @@ export default function ClientDashboardPage() {
                             <div>
                                 <h1 className="text-2xl font-bold text-white capitalize flex items-center gap-2">
                                     {activeTab}
-                                    <span className="text-gray-600 text-lg font-normal">/ {project.name}</span>
+                                    <span className="text-gray-600 text-lg font-normal">/ {currentProject.name}</span>
                                 </h1>
                             </div>
-                            <Badge variant="outline" className={`border-0 bg-white/5 ${project.status === 'in_progress' ? 'text-green-400' : 'text-gray-400'}`}>
-                                {project.status === 'in_progress' ? '● En Ejecución' : '● Detenido'}
+                            <Badge variant="outline" className={`border-0 bg-white/5 ${currentProject.status === 'in_progress' ? 'text-green-400' : 'text-gray-400'}`}>
+                                {currentProject.status === 'in_progress' ? '● En Ejecución' : currentProject.status === 'pending_assignment' ? '● Pendiente' : '● Detenido'}
                             </Badge>
                         </div>
 
@@ -260,7 +307,7 @@ export default function ClientDashboardPage() {
                                         <div className="bg-[#0F0F0F] border border-white/5 rounded-2xl p-6">
                                             <h3 className="font-bold text-white mb-4 text-sm">Bitácora de Proyecto</h3>
                                             <div className="space-y-4">
-                                                {updates.length > 0 ? updates.map((u) => (
+                                                {currentUpdates.length > 0 ? currentUpdates.map((u: any) => (
                                                     <div key={u.id} className="flex gap-4 p-3 rounded-lg hover:bg-white/5 transition-colors border border-transparent hover:border-white/5">
                                                         <div className={`w-1.5 h-1.5 mt-2 rounded-full shrink-0 ${u.update_type === 'milestone' ? 'bg-industrial-orange' : 'bg-blue-500'}`} />
                                                         <div>
@@ -277,17 +324,20 @@ export default function ClientDashboardPage() {
                                     <div className="space-y-6">
                                         <div className="bg-[#0F0F0F]/50 border border-white/5 rounded-2xl p-8 flex flex-col items-center justify-center relative overflow-hidden">
                                             <div className="absolute inset-0 bg-gradient-to-b from-industrial-orange/5 to-transparent pointer-events-none" />
-                                            <HeroProgress value={project.progress} />
+                                            {isDemo && <div className="absolute inset-0 flex items-center justify-center bg-black/60 z-10 p-4 text-center">
+                                                <p className="text-xs text-gray-400">Progreso no disponible hasta asignación de obra.</p>
+                                            </div>}
+                                            <HeroProgress value={currentProject.progress || 0} />
                                         </div>
 
                                         <div className="bg-[#0F0F0F] border border-white/5 rounded-2xl p-6">
                                             <div className="flex items-center gap-4 mb-6">
                                                 <div className="relative">
-                                                    <img src={project.manager_photo_url || "https://ui-avatars.com/api/?name=Manager&background=random"} className="w-12 h-12 rounded-full border border-white/10" />
+                                                    <img src={currentProject.manager_photo_url || "https://ui-avatars.com/api/?name=Admin&background=random"} className="w-12 h-12 rounded-full border border-white/10" />
                                                     <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-[#0F0F0F] rounded-full" />
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-sm font-bold text-white">{project.manager_name || "Gerente"}</h4>
+                                                    <h4 className="text-sm font-bold text-white">{currentProject.manager_name || "Administración"}</h4>
                                                     <p className="text-xs text-gray-500">Jefe de Proyecto</p>
                                                 </div>
                                             </div>
@@ -305,8 +355,8 @@ export default function ClientDashboardPage() {
                                     <div className="bg-[#0F0F0F] border border-white/5 rounded-2xl p-8 min-h-[500px]">
                                         <h3 className="text-lg font-bold text-white mb-6 pl-2 border-l-2 border-industrial-orange">Línea de Tiempo</h3>
                                         <div className="space-y-2">
-                                            {tasks.map((task, idx) => (
-                                                <TimelineCard key={task.id} task={task} index={idx} isLast={idx === tasks.length - 1} />
+                                            {currentTasks.map((task: any, idx: number) => (
+                                                <TimelineCard key={task.id} task={task} index={idx} isLast={idx === currentTasks.length - 1} />
                                             ))}
                                         </div>
                                     </div>
@@ -324,22 +374,22 @@ export default function ClientDashboardPage() {
                                                     cx="96" cy="96" r="80"
                                                     stroke="#f97316" strokeWidth="12" fill="transparent"
                                                     strokeDasharray={2 * Math.PI * 80}
-                                                    strokeDashoffset={2 * Math.PI * 80 * (1 - (project.budget_executed / (project.budget_total || 1)))}
+                                                    strokeDashoffset={2 * Math.PI * 80 * (1 - (currentProject.budget_executed / (currentProject.budget_total || 1)))}
                                                     strokeLinecap="round"
                                                 />
                                             </svg>
                                             <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                                <span className="text-3xl font-bold text-white">{Math.round((project.budget_executed / (project.budget_total || 1)) * 100)}%</span>
+                                                <span className="text-3xl font-bold text-white">{Math.round((currentProject.budget_executed / (currentProject.budget_total || 1)) * 100)}%</span>
                                             </div>
                                         </div>
                                         <div className="flex gap-8 text-center">
                                             <div>
                                                 <p className="text-[9px] text-gray-500 uppercase tracking-widest mb-1">Total</p>
-                                                <p className="text-lg font-mono text-white">${project.budget_total?.toLocaleString()}</p>
+                                                <p className="text-lg font-mono text-white">${currentProject.budget_total?.toLocaleString()}</p>
                                             </div>
                                             <div>
                                                 <p className="text-[9px] text-industrial-orange uppercase tracking-widest mb-1">Ejecutado</p>
-                                                <p className="text-lg font-mono text-industrial-orange">${project.budget_executed?.toLocaleString()}</p>
+                                                <p className="text-lg font-mono text-industrial-orange">${currentProject.budget_executed?.toLocaleString()}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -347,7 +397,7 @@ export default function ClientDashboardPage() {
                                     <div className="bg-[#0F0F0F] border border-white/5 rounded-2xl p-6 h-fit">
                                         <h3 className="font-bold text-white mb-4 text-sm">Registro de Pagos</h3>
                                         <div className="space-y-3">
-                                            {updates.filter(u => u.update_type === 'payment').length > 0 ? updates.filter(u => u.update_type === 'payment').map((u) => (
+                                            {currentUpdates.filter((u: any) => u.update_type === 'payment').length > 0 ? currentUpdates.filter((u: any) => u.update_type === 'payment').map((u: any) => (
                                                 <div key={u.id} className="flex gap-4 p-3 bg-black/20 rounded-lg border border-white/5">
                                                     <div className="p-1.5 bg-green-500/10 rounded-full h-fit"><DollarSign className="w-3 h-3 text-green-500" /></div>
                                                     <div>
@@ -365,7 +415,8 @@ export default function ClientDashboardPage() {
                             {/* VIEW: DOCUMENTOS */}
                             {activeTab === 'documentos' && (
                                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4 animate-in fade-in duration-500">
-                                    {assets.map((asset) => {
+                                    {isDemo && <p className="col-span-2 text-xs text-gray-500">Documentación pendiente de proyecto.</p>}
+                                    {currentAssets.map((asset: any) => {
                                         const isPhoto = asset.asset_type === 'photo';
                                         const photoIndex = isPhoto ? projectPhotos.findIndex(p => p.id === asset.id) : -1;
 

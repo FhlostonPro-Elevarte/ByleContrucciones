@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Users, HardHat, AlertTriangle, CheckCircle, Search, MapPin, MoreHorizontal, ArrowRight, Plus, Briefcase, Phone, Mail, FileText } from "lucide-react";
+import { Users, HardHat, AlertTriangle, CheckCircle, Search, MapPin, MoreHorizontal, ArrowRight, Plus, Briefcase, Phone, Mail, FileText, User } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 
@@ -164,13 +164,17 @@ export default function AdminWorkforcePage() {
                     </div>
                     <div className="text-3xl font-bold text-white">{metrics.global_compliance}%</div>
                 </div>
-                <div className="bg-surface border border-white/10 p-6 rounded-xl">
+                <Link href="/admin/settings" className="bg-surface border border-white/10 p-6 rounded-xl hover:border-industrial-orange/50 transition-colors group cursor-pointer">
                     <div className="flex items-center gap-3 mb-2">
-                        <AlertTriangle className="text-red-500 w-5 h-5" />
-                        <span className="text-sm text-gray-400">Incidentes</span>
+                        <User className="text-industrial-orange w-5 h-5 group-hover:scale-110 transition-transform" />
+                        <span className="text-sm text-gray-400 group-hover:text-white transition-colors">Clientes Nuevos</span>
                     </div>
-                    <div className="text-3xl font-bold text-white">{metrics.total_incidents}</div>
-                </div>
+                    <div className="text-3xl font-bold text-white flex items-end gap-2">
+                        {/* Placeholder for now, or could fetch real count */}
+                        <span>Rev.</span>
+                        <span className="text-xs text-industrial-orange font-normal mb-1">Ver en Configuración →</span>
+                    </div>
+                </Link>
             </div>
 
             {/* WORKERS TABLE */}
@@ -235,95 +239,97 @@ export default function AdminWorkforcePage() {
             </div>
 
             {/* ADD WORKER MODAL */}
-            {isModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-                    <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-lg p-6 shadow-2xl animate-in zoom-in-95 duration-200">
-                        <div className="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
-                            <h2 className="text-2xl font-bold text-white">Nuevo Trabajador</h2>
-                            <Button variant="ghost" onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-white">✕</Button>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-xs text-gray-400">Nombres *</label>
-                                <Input
-                                    value={newWorker.first_name}
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewWorker({ ...newWorker, first_name: e.target.value })}
-                                    className="bg-obsidian border-white/10 text-white"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-xs text-gray-400">Apellidos</label>
-                                <Input
-                                    value={newWorker.last_name}
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewWorker({ ...newWorker, last_name: e.target.value })}
-                                    className="bg-obsidian border-white/10 text-white"
-                                />
+            {
+                isModalOpen && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+                        <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-lg p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+                            <div className="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
+                                <h2 className="text-2xl font-bold text-white">Nuevo Trabajador</h2>
+                                <Button variant="ghost" onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-white">✕</Button>
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="text-xs text-gray-400">RUT (Con guión) *</label>
-                                <Input
-                                    value={newWorker.rut}
-                                    placeholder="12.345.678-9"
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewWorker({ ...newWorker, rut: e.target.value })}
-                                    className="bg-obsidian border-white/10 text-white font-mono"
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-xs text-gray-400">Cargo / Especialidad</label>
-                                <select
-                                    value={newWorker.specialty}
-                                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setNewWorker({ ...newWorker, specialty: e.target.value })}
-                                    className="w-full h-10 rounded-md border border-white/10 bg-obsidian px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-industrial-orange"
-                                >
-                                    <option value="Jefe de Terreno">Jefe de Terreno</option>
-                                    <option value="Soldador">Soldador</option>
-                                    <option value="Electricista">Electricista</option>
-                                    <option value="Obrero">Obrero</option>
-                                    <option value="Supervisor">Supervisor</option>
-                                    <option value="Administrativo">Administrativo</option>
-                                </select>
-                            </div>
-
-                            <div className="space-y-2 col-span-2">
-                                <label className="text-xs text-gray-400">Email (Para acceso al sistema)</label>
-                                <div className="relative">
-                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <label className="text-xs text-gray-400">Nombres *</label>
                                     <Input
-                                        value={newWorker.email}
-                                        placeholder="trabajador@byl.cl"
-                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewWorker({ ...newWorker, email: e.target.value })}
-                                        className="pl-10 bg-obsidian border-white/10 text-white"
+                                        value={newWorker.first_name}
+                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewWorker({ ...newWorker, first_name: e.target.value })}
+                                        className="bg-obsidian border-white/10 text-white"
                                     />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs text-gray-400">Apellidos</label>
+                                    <Input
+                                        value={newWorker.last_name}
+                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewWorker({ ...newWorker, last_name: e.target.value })}
+                                        className="bg-obsidian border-white/10 text-white"
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="text-xs text-gray-400">RUT (Con guión) *</label>
+                                    <Input
+                                        value={newWorker.rut}
+                                        placeholder="12.345.678-9"
+                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewWorker({ ...newWorker, rut: e.target.value })}
+                                        className="bg-obsidian border-white/10 text-white font-mono"
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="text-xs text-gray-400">Cargo / Especialidad</label>
+                                    <select
+                                        value={newWorker.specialty}
+                                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setNewWorker({ ...newWorker, specialty: e.target.value })}
+                                        className="w-full h-10 rounded-md border border-white/10 bg-obsidian px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-industrial-orange"
+                                    >
+                                        <option value="Jefe de Terreno">Jefe de Terreno</option>
+                                        <option value="Soldador">Soldador</option>
+                                        <option value="Electricista">Electricista</option>
+                                        <option value="Obrero">Obrero</option>
+                                        <option value="Supervisor">Supervisor</option>
+                                        <option value="Administrativo">Administrativo</option>
+                                    </select>
+                                </div>
+
+                                <div className="space-y-2 col-span-2">
+                                    <label className="text-xs text-gray-400">Email (Para acceso al sistema)</label>
+                                    <div className="relative">
+                                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
+                                        <Input
+                                            value={newWorker.email}
+                                            placeholder="trabajador@byl.cl"
+                                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewWorker({ ...newWorker, email: e.target.value })}
+                                            className="pl-10 bg-obsidian border-white/10 text-white"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2 col-span-2">
+                                    <label className="text-xs text-gray-400">Teléfono</label>
+                                    <div className="relative">
+                                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
+                                        <Input
+                                            value={newWorker.phone}
+                                            placeholder="+56 9 ..."
+                                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewWorker({ ...newWorker, phone: e.target.value })}
+                                            className="pl-10 bg-obsidian border-white/10 text-white"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="space-y-2 col-span-2">
-                                <label className="text-xs text-gray-400">Teléfono</label>
-                                <div className="relative">
-                                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
-                                    <Input
-                                        value={newWorker.phone}
-                                        placeholder="+56 9 ..."
-                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewWorker({ ...newWorker, phone: e.target.value })}
-                                        className="pl-10 bg-obsidian border-white/10 text-white"
-                                    />
-                                </div>
+                            <div className="mt-8 flex gap-3 justify-end">
+                                <Button variant="ghost" onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-white">Cancelar</Button>
+                                <Button onClick={handleAddWorker} className="bg-industrial-orange text-white hover:bg-orange-600">
+                                    Guardar Trabajador
+                                </Button>
                             </div>
-                        </div>
-
-                        <div className="mt-8 flex gap-3 justify-end">
-                            <Button variant="ghost" onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-white">Cancelar</Button>
-                            <Button onClick={handleAddWorker} className="bg-industrial-orange text-white hover:bg-orange-600">
-                                Guardar Trabajador
-                            </Button>
                         </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )
+            }
+        </div >
     );
 }
 

@@ -1,11 +1,16 @@
+"use client"; // Ensure client component for state
+import { useState } from "react";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
 import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
+import { VideoModal } from "@/components/shared/VideoModal";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, Activity, Building2, Truck, HardHat, Shield, Target, Quote, Star, Factory, Box } from "lucide-react";
 import Link from "next/link";
 
 export default function Home() {
+  const [isDemoOpen, setIsDemoOpen] = useState(false);
+
   return (
     <main className="min-h-screen bg-obsidian text-obsidian-foreground">
       <Navbar />
@@ -152,7 +157,11 @@ export default function Home() {
                 Aprobación de hitos con firma digital.
               </li>
             </ul>
-            <Button variant="outline" className="text-industrial-orange border-industrial-orange hover:bg-industrial-orange hover:text-white">
+            <Button
+              onClick={() => setIsDemoOpen(true)}
+              variant="outline"
+              className="text-industrial-orange border-industrial-orange hover:bg-industrial-orange hover:text-white"
+            >
               Ver Demo del Portal
             </Button>
           </div>
@@ -283,7 +292,15 @@ export default function Home() {
         </div>
       </section>
 
+
       <Footer />
+
+      {/* VIDEO DEMO MODAL */}
+      <VideoModal
+        isOpen={isDemoOpen}
+        onClose={() => setIsDemoOpen(false)}
+        videoUrl="/assets/dashboard-mockup.png" // Placeholder until video is recorded
+      />
     </main>
   );
 }
